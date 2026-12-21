@@ -1422,7 +1422,9 @@ extension SMB2Manager {
     private func initClient(_ client: SMB2Client, encrypted: Bool) {
         client.securityMode = [.enabled]
         client.authentication = .ntlmSsp
-        client.seal = encrypted
+        // libsmb2 now reads an explicit 0 as "never encrypt", which locks out servers that require encryption.
+        // Leave the default (offer encryption, use it when the server asks for it) unless it is requested.
+        if encrypted { client.seal = true }
 
         client.domain = _domain
         client.workstation = _workstation
